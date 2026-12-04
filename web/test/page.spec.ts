@@ -51,11 +51,18 @@ test('the centred funnel shows divergences and the controls work', async ({ page
   await page.getByRole('combobox', { name: 'Target' }).selectOption({ label: "Neal's funnel (centred)" });
   await page.getByRole('slider', { name: 'Speed' }).fill('40');
   await expect(page.getByText(/divergences after warm-up [1-9]/)).toBeVisible({ timeout: 40_000 });
+  // A fast run may already have reached its last draw on a slow machine and stopped by itself,
+  // so the controls are checked on a fresh run after Reset, far from that limit.
+  await page.getByRole('button', { name: 'Reset' }).click();
+  await expect(page.getByRole('status')).toHaveText(/Press Step or Run|leapfrog steps/);
+  await page.getByRole('slider', { name: 'Speed' }).fill('1');
+  const toggle = page.getByRole('button', { name: /^(Run|Pause)$/ });
+  if ((await toggle.textContent()) === 'Run') await toggle.click();
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible();
   await page.getByRole('button', { name: 'Pause' }).click();
   await expect(page.getByRole('button', { name: 'Run' })).toBeVisible();
   const before = await page.getByText(/iteration \d+/).textContent();
   await page.getByRole('button', { name: 'Step' }).click();
   await expect(page.getByText(/iteration \d+/)).not.toHaveText(before!);
-  await page.getByRole('button', { name: 'Reset' }).click();
-  await expect(page.getByRole('status')).toHaveText(/Press Step or Run|leapfrog steps/);
+  await expect(page.getByRole('button', { name: 'Run' })).toBeVisible();
 });
