@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "augurline"
+version = "0.1.0"
+description = "A probabilistic programming system in pure Python: autodiff, effect handlers, NUTS, ADVI, SMC and calibration checks"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+authors = [{ name = "VideoGameOutlaw" }]
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6", "mypy>=1.13"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+augurline = ["py.typed"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+addopts = "-m 'not slow'"
+markers = ["slow: long simulation-based calibration runs (run with -m slow)"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E741", "B023", "B905"]
+
+[tool.mypy]
+python_version = "3.12"
+files = ["src/augurline"]
+mypy_path = "src"
+disallow_untyped_defs = true
+warn_unused_ignores = false
+disable_error_code = ["override"]

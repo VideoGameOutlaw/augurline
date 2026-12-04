@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Augurline: watching NUTS read the sky</title>
+  <meta name="description" content="A No-U-Turn sampler running live in the page: trajectories, trace plots, rank plots, R-hat and ESS.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <p class="kicker">Augurline</p>
+    <h1>Reading the flight of the sampler</h1>
+    <p class="lede">Four chains of the No-U-Turn sampler run live below. Each bright constellation is one trajectory:
+      leapfrog steps traced across the sky until the path starts to turn back on itself. The chosen star becomes the next draw.</p>
+  </header>
+  <main>
+    <section class="controls" aria-label="Sampler controls">
+      <label class="field">Target
+        <select id="target"></select>
+      </label>
+      <label class="field">Speed
+        <input id="speed" type="range" min="1" max="40" value="6">
+      </label>
+      <div class="buttons">
+        <button id="run" type="button">Pause</button>
+        <button id="step" type="button">Step</button>
+        <button id="reset" type="button">Reset</button>
+      </div>
+    </section>
+    <section class="sky-wrap" aria-label="Sky chart">
+      <canvas id="sky" role="img" aria-label="Posterior draws and the current NUTS trajectory"></canvas>
+      <p id="status" class="status" role="status"></p>
+    </section>
+    <section class="panel" aria-labelledby="trace-h">
+      <h2 id="trace-h">Trace plots</h2>
+      <canvas id="trace" role="img" aria-label="Trace plots of every chain"></canvas>
+    </section>
+    <section class="panel" aria-labelledby="rank-h">
+      <h2 id="rank-h">Rank plots</h2>
+      <canvas id="rank" role="img" aria-label="Rank histograms per chain"></canvas>
+      <p class="note">If the chains have mixed, every chain's ranks are spread evenly across the bins.</p>
+    </section>
+    <section class="panel" aria-labelledby="diag-h">
+      <h2 id="diag-h">Diagnostics</h2>
+      <div class="table-wrap">
+        <table id="diag" aria-labelledby="diag-h">
+          <thead><tr><th scope="col">quantity</th><th scope="col">mean</th><th scope="col">sd</th><th scope="col">R-hat</th><th scope="col">ESS bulk</th><th scope="col">ESS tail</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p id="sampler" class="note"></p>
+    </section>
+    <section class="panel prose" aria-labelledby="about-h">
+      <h2 id="about-h">What you are watching</h2>
+      <p>The page runs a TypeScript port of Augurline's multinomial NUTS with Stan's warm-up: dual-averaging step size and a
+        windowed diagonal metric. Its posterior moments are tested against recorded runs of the Python engine.</p>
+      <p>Pick the centred funnel to see divergences, drawn in red: the neck is too narrow for the step size that suits the mouth.
+        R-hat is the rank-normalised split version and ESS follows Vehtari et al. (2021). Warm-up draws are not counted.</p>
+    </section>
+  </main>
+  <footer><a href="https://github.com/VideoGameOutlaw/augurline">Source on GitHub</a> · MIT licence</footer>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
